@@ -53,6 +53,9 @@ void setup() {
         Serial.println("[OK] DRV2605L");
     }
 
+    // MAX30102 INT is active-low; pull up so the line idles high
+    pinMode(MAX30102_INT_PIN, INPUT_PULLUP);
+
     classifier.reset();
     Serial.println("[dreamcue] ready — 5 s cycle");
 }
@@ -92,8 +95,11 @@ void loop() {
                   stageLabel(stage));
 
     // ── Light sleep until next cycle ──────────────────────────────────────────
-    // Light sleep preserves RAM (rolling buffers, classifier state) while
-    // reducing current draw significantly vs busy-wait delay().
+    // Primary wakeup: 5-second timer.
+    // Secondary wakeup: MAX30102 INT pin (GPIO3) pulled low when FIFO is
+    // near-full.  Whichever fires first resumes the loop — at 6.25 sps the
+    // FIFO fills in ~5 s, so the two sources stay roughly in sync.
     esp_sleep_enable_timer_wakeup((uint64_t)CYCLE_MS * 1000ULL);
+    esp_sleep_enable_ext0_wakeup((gpio_num_t)MAX30102_INT_PIN, 0 /*active-low*/);
     esp_light_sleep_start();
 }

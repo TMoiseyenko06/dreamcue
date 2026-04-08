@@ -2,9 +2,10 @@
 #include <cstdint>
 
 // ── I2C ──────────────────────────────────────────────────────────────────────
-static constexpr int     SDA_PIN   = 21;
-static constexpr int     SCL_PIN   = 22;
-static constexpr uint32_t I2C_FREQ = 400000;
+static constexpr int     SDA_PIN          = 4;   // D4
+static constexpr int     SCL_PIN          = 5;   // D5
+static constexpr int     MAX30102_INT_PIN = 3;   // D3 — active-low, data-ready
+static constexpr uint32_t I2C_FREQ        = 400000;
 
 // ── Device addresses ─────────────────────────────────────────────────────────
 static constexpr uint8_t MAX30102_ADDR = 0x57;
